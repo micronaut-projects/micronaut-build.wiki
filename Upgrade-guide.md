@@ -13,6 +13,7 @@ We're going to illustrate the changes with the Micronaut AWS project and you can
 
 - [Micronaut AWS](https://github.com/micronaut-projects/micronaut-aws/pull/1228)
 - [Micronaut Core](https://github.com/micronaut-projects/micronaut-core/pull/6598)
+- [Micronaut Micrometer](https://github.com/micronaut-projects/micronaut-micrometer/pull/324)
 
 
 
