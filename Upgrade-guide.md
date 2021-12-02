@@ -9,7 +9,11 @@ Notable changes include:
 
 Upgrading should be relatively straightforward if the project doesn't customize docs publication.
 
-We're going to illustrate the changes with the Micronaut AWS project.
+We're going to illustrate the changes with the Micronaut AWS project and you can look at the following pull requests for examples of upgrades:
+
+- [Micronaut AWS](https://github.com/micronaut-projects/micronaut-aws/pull/1228)
+- [Micronaut Core](https://github.com/micronaut-projects/micronaut-core/pull/6598)
+
 
 
 ## Applying the settings plugin
@@ -187,3 +191,23 @@ You can take a look at the implementation of the [docs plugin](https://github.co
 A good way to figure out if your project is doing something wrong is to run the `docs` task twice in a row.
 The 2d time, everything should be up-to-date and **no task should be executed**.
 If there are tasks executed, best way to figure out what's going on is to generate a build scan (should be automatic if you are registered on `ge.micronaut.io`, if you're not, ask @melix) which will tell you why things were re-executed.
+
+## Sanity checks after upgrading
+
+### Verifying publications
+
+It's a good idea to verify what is going to be published after upgrading.
+Execute:
+
+    rm -rf build/repo && ./gradlew pAPTBR
+
+This should generate a Maven repository in `build/repo` with the artifacts which would be published.
+Make sure that all the artifacts are in the appropriate group and that all modules which should be published are present.
+
+### Verifying docs
+
+Execute:
+    rm -rf build/docs && ./gradlew docs
+
+Then open the `build/docs/index.html` page.
+Check that the dropdown is present, that the javadocs are present as well as configuration property reference.
