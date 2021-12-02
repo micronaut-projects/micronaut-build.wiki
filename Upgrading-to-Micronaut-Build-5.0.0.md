@@ -1,0 +1,189 @@
+# Upgrading to Micronaut Build 5.0.0
+
+The 5.x release of the Micronaut Build plugins provide a number of improvements aimed at making builds faster, cacheable and more maintainable. As a consequence, it is a potential breaking change to upgrade to this release. This page is here to guide you through the upgrade process.
+
+Notable changes include:
+    - removal of the cyclic dependency between `micronaut-build` and `micronaut-inject`
+    - a reworked docs plugin which works in phases instead of tasks overwriting each other outputs
+    - a new bom plugin to greatly simplify generation of BOMs
+
+Upgrading should be relatively straightforward if the project doesn't customize docs publication.
+
+We're going to illustrate the changes with the Micronaut AWS project.
+
+
+## Applying the settings plugin
+
+The first thing to make sure is that you have the settings plugin applied in the `settings.gradle` file:
+
+```gradle
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+plugins {
+    id 'io.micronaut.build.shared.settings' version '5.0.0'
+}
+```
+
+then take a look at other build scripts. If you see references to `micronaut-build` like this, remove the `buildscript` block as we're going to rely on the `plugins` block instead:
+
+```gradle
+// Remove this `buildscript` block as it is redundant
+buildscript {
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    dependencies {
+        classpath "io.micronaut.build.internal:micronaut-gradle-plugins:4.0.1"
+    }
+}
+```
+
+## Avoiding the use of cross-configuration
+
+Cross-configuration is the process of configuring different projects from a single one (typically the root project).
+This is typically found in the root project, with an `allprojects` or `subprojects` block.
+This pattern used to be popular but has a number of drawbacks:
+
+- it is difficult to figure out, for a particular project, what plugins it applies
+- multiple `allprojects` and `subprojects` blocks can be applied from any build script, making it hard to trace where a change comes from
+- it is inherently unsafe, in particular with regards to parallelism
+- it doesn't properly decouple configuration of projects, leading to performance issues
+- it leads to dirty workarounds like `if (project.name == 'docs')` which are hard to debug
+
+The new pattern is to use _convention plugins_.
+Each project should tell what is _is_, which is best illustrated by having a plugins block on top of each module:
+
+```gradle
+plugins {
+    id 'io.micronaut.build.internal.aws-module'
+}
+```
+
+Which basically says "I'm a Micronaut AWS module": not a _test suite_, not a _BOM_, but a regular _module_.
+
+The root `build.gradle` file should in the end only apply the following plugins:
+
+```gradle
+plugins {
+    id "io.micronaut.build.internal.docs"
+    id "io.micronaut.build.internal.dependency-updates"
+}
+```
+
+The `dependency-updates` plugin is a legacy plugin which will eventually be replaced with version catalog updates once modules migrate to version catalogs. 
+The `docs` plugin is here to generate the documentation of a Micronaut project (aggregated javadocs, user manual, ...).
+
+One drawback of getting rid of the `allprojects` block is that for simple things like the `group = "io.micronaut.aws"` statement, you'd now have to copy that into every build file.
+We can **avoid that**: notice that this `io.micronaut.build.aws-module` is a _project local_ plugin declared in `buildSrc`.
+It's itself composed:
+
+```gradle
+/**
+ * Plugin for AWS modules.
+ */
+plugins {
+    id "io.micronaut.build.internal.aws-base"
+    id "io.micronaut.build.internal.module"
+}
+```
+
+This plugin says that an AWS module is nothing but a regular Micronaut module (something configured with our conventions for checkstyle, publication to Maven Central, ...) as well as another plugin called `aws-base`.
+What does that `aws-base` plugin do? Let's see:
+
+```gradle
+version projectVersion
+group "io.micronaut.aws"
+```
+
+This is the plugin which actually _sets the version and group_ of all modules, so that you don't have to repeat yourself.
+This is the [composition over inheritance](https://melix.github.io/blog/2021/12/composition-in-gradle.html) model.
+
+So we have this "aws module" plugin for libraries, but what about the BOM file?
+This is where the new BOM plugin comes handy.
+The Micronaut Build 5.0.0 release comes with a new BOM plugin called `io.micronaut.build.internal.bom`.
+It is responsible for generating a BOM file for your multi-project build.
+By default, it is designed to aggregate all micronaut modules from your multi-project build, and will exclude _by convention_ test modules (`test-suite-xxx`).
+Note that if your project uses a _version catalog_, then this plugin can generate a BOM in a similar way to what the `micronaut-core` project does (with the convention for `managed` dependencies).
+
+So, here's what the `aws-bom` build file looks like now:
+
+```gradle
+plugins {
+    id 'io.micronaut.build.internal.aws-base'
+    id 'io.micronaut.build.internal.bom'
+}
+```
+
+Note that it applies the BOM plugin, but it also applies the `aws-base` plugin (which will set the group and version, if you remember).
+
+Last but not least, we also have a number of test suites.
+For now the `micronaut-build` project doesn't define any particular plugin for declaring a test suite project, but we can do it.
+This is the `io.micronaut.build.internal.aws-test-suite` plugin:
+
+```gradle
+/**
+ * Plugin for test suite projects.
+ */
+plugins {
+    id 'io.micronaut.build.internal.aws-base'
+    id 'java'
+}
+
+repositories {
+    mavenCentral()
+}
+```
+
+This plugin again applies the `base` plugin, but this time it's a simple `java` project.
+We also declare repositories here, so that we don't have to repeat in each build file.
+
+The `test-suite` project then only needs to tell what it _is_:
+
+```gradle
+plugins {
+    id 'io.micronaut.build.internal.aws-test-suite'
+}
+
+dependencies {
+...
+}
+```
+
+## The new documentation plugin
+
+The documentation generation process has been completely reworked in order to make it incremental and cacheable.
+Before the changes, the docs generation was very messy, with different tasks overwriting each other outputs, and lots of fragile [explicit dependsOn](https://melix.github.io/blog/2021/10/gradle-quickie-dependson.html) declarations so that "things work" which were either redundant or incorrect. 
+
+The new process is cleaner and works in stages.
+If you run the `docs` task, then you will see in the `build/docs` directory the result of all previous phases.
+You **must not** have a task which touches the contents of the `docs` directory, but you should have a task which creates intermediate contents instead.
+The intermediate contents can be seen in the `build/working` directory:
+
+```
+./build/working/00-api
+./build/working/01-includes
+./build/working/02-docs-raw
+./build/working/03-property-ref
+./build/working/04-assembled-docs
+./build/working/05-dropdown
+```
+
+- the `00-api` directory contains the generated javadocs.
+- the `01-includes` directory contains the individual `configurationProperties` files from subprojects
+- the `02-docs-raw` directory contains the result of the `asciidoctor` generation for the project
+- the `03-property-ref` directory contains the generated property reference file generated from the includes
+- the `04-assembled-docs` directory contains the documentation for a _single version_, assembled with javadocs and configuration reference: this is a usable output which is used for the documentation zip
+- the `05-dropdown` directory contains the documentation with the single version replaced with the dropdown version selector
+
+Long story short, if you have a task which used to patch the docs in some way, you should instead create an intermediate directory which takes one or more previous stages as an input, and generates its output in a _separate_ directory.
+You can take a look at the implementation of the [docs plugin](https://github.com/micronaut-projects/micronaut-build/blob/4d167668a221c5cc19ac84cc418a1b7180da3fbc/src/main/groovy/io/micronaut/build/MicronautDocsPlugin.groovy#L62-L61) for inspiration.
+
+A good way to figure out if your project is doing something wrong is to run the `docs` task twice in a row.
+The 2d time, everything should be up-to-date and **no task should be executed**.
+If there are tasks executed, best way to figure out what's going on is to generate a build scan (should be automatic if you are registered on `ge.micronaut.io`, if you're not, ask @melix) which will tell you why things were re-executed.
