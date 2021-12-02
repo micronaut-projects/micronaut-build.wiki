@@ -1,4 +1,4 @@
-# Upgrading to Micronaut Build 5.0.0
+# Upgrading to Micronaut Build 5.0.x
 
 The 5.x release of the Micronaut Build plugins provide a number of improvements aimed at making builds faster, cacheable and more maintainable. As a consequence, it is a potential breaking change to upgrade to this release. This page is here to guide you through the upgrade process.
 
@@ -29,7 +29,7 @@ pluginManagement {
 }
 
 plugins {
-    id 'io.micronaut.build.shared.settings' version '5.0.0'
+    id 'io.micronaut.build.shared.settings' version '5.0.1'
 }
 ```
 
