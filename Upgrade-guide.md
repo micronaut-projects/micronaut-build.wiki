@@ -2,6 +2,8 @@
 
 The 5.x release of the Micronaut Build plugins provides a number of improvements aimed at making builds faster, cacheable and more maintainable. As a consequence, it is a potential breaking change to upgrade to this release. This page is here to guide you through the upgrade process.
 
+**Last update**: Micronaut Build 5.0.2
+
 Notable changes include:
 - removal of the cyclic dependency between `micronaut-build` and `micronaut-inject`
 - a reworked docs plugin which works in phases instead of tasks overwriting each other outputs
@@ -14,7 +16,6 @@ We're going to illustrate the changes with the Micronaut AWS project and you can
 - [Micronaut AWS](https://github.com/micronaut-projects/micronaut-aws/pull/1228)
 - [Micronaut Core](https://github.com/micronaut-projects/micronaut-core/pull/6598)
 - [Micronaut Micrometer](https://github.com/micronaut-projects/micronaut-micrometer/pull/324)
-
 
 
 ## Applying the settings plugin
@@ -30,7 +31,7 @@ pluginManagement {
 }
 
 plugins {
-    id 'io.micronaut.build.shared.settings' version '5.0.1'
+    id 'io.micronaut.build.shared.settings' version '5.0.2'
 }
 ```
 
@@ -108,6 +109,8 @@ group "io.micronaut.aws"
 
 This is the plugin which actually _sets the version and group_ of all modules, so that you don't have to repeat yourself.
 This is the [composition over inheritance](https://melix.github.io/blog/2021/12/composition-in-gradle.html) model.
+
+Note: since 5.0.2 the alternative is actually to set the `projectVersion` and `projectGroup` in the root `gradle.properties` file. The plugin will automatically take care of setting the `group` and `version` on all modules.
 
 So we have this "aws module" plugin for libraries, but what about the BOM file?
 This is where the new BOM plugin comes handy.
