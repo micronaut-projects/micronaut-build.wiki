@@ -208,6 +208,7 @@ Make sure that all the artifacts are in the appropriate group and that all modul
 ### Verifying docs
 
 Execute:
+
     rm -rf build/docs && ./gradlew docs
 
 Then open the `build/docs/index.html` page.
