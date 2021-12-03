@@ -3,9 +3,9 @@
 The 5.x release of the Micronaut Build plugins provides a number of improvements aimed at making builds faster, cacheable and more maintainable. As a consequence, it is a potential breaking change to upgrade to this release. This page is here to guide you through the upgrade process.
 
 Notable changes include:
-    - removal of the cyclic dependency between `micronaut-build` and `micronaut-inject`
-    - a reworked docs plugin which works in phases instead of tasks overwriting each other outputs
-    - a new bom plugin to greatly simplify generation of BOMs
+- removal of the cyclic dependency between `micronaut-build` and `micronaut-inject`
+- a reworked docs plugin which works in phases instead of tasks overwriting each other outputs
+- a new bom plugin to greatly simplify generation of BOMs
 
 Upgrading should be relatively straightforward if the project doesn't customize docs publication.
 
