@@ -2,6 +2,18 @@
 
 The 5.1 release of Micronaut Build plugin reworks how Javadocs are aggregated and adds support for the remote build cache.
 It should be straightforward to upgrade from 5.0.x but you should double check that the generated javadocs are ok.
+
+Note that 5.1 also enables _forked compilation_ by default. If, for some reason, memory limits are not appropriate for your project, you can tweak the maximum memory allocated to worker compilers in the project module convention plugin:
+
+```groovy
+micronautBuild {
+    compileOptions {
+        maxMemory = "512m"
+    }
+}
+
+```
+
 In order for the remote cache to be configured correctly, you will also have to upgrade to the latest GitHub workflows
 templates.
 
