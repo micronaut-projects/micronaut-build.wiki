@@ -1,3 +1,10 @@
+# Upgrading to Micronaut Build 5.1.x
+
+The 5.1 release of Micronaut Build plugin reworks how Javadocs are aggregated and adds support for the remote build cache.
+It should be straightforward to upgrade from 5.0.x but you should double check that the generated javadocs are ok.
+In order for the remote cache to be configured correctly, you will also have to upgrade to the latest GitHub workflows
+templates.
+
 # Upgrading to Micronaut Build 5.0.x
 
 The 5.x release of the Micronaut Build plugins provides a number of improvements aimed at making builds faster, cacheable and more maintainable. As a consequence, it is a potential breaking change to upgrade to this release. This page is here to guide you through the upgrade process.
