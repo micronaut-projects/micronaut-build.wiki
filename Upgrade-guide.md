@@ -1,3 +1,27 @@
+# Upgrading to Micronaut Build 5.2.x
+
+:warning: Please use version 5.2.1 or higher.
+
+The most notable change of Micronaut Build 5.2 is the integration with [Sonar Cloud](https://sonarcloud.io/organizations/micronaut-projects/projects) via the [SonarQube](https://docs.sonarqube.org/latest/analysis/scan/sonarscanner-for-gradle/), [JaCoCo](https://docs.gradle.org/7.4/userguide/jacoco_plugin.html) and [JaCoCo Report Aggregation](https://docs.gradle.org/7.4/userguide/jacoco_report_aggregation_plugin.html#jacoco_report_aggregation_plugin) plugins. It is all handled by 2 new internal plugins:
+
+* `io.micronaut.build.internal.quality-checks`:
+    * Applied automatically by the `common` plugin; configures Checkstyle, JaCoCo and Sonar.
+
+* `io.micronaut.build.internal.quality-reporting`:
+    * To be applied to the root project only; it consumes and aggregates the reports produced by the `quality-checks` plugin. 
+
+Note that **Micronaut Build 5.2.x requires Gradle 7.4 or higher**.
+
+To use this version, simply add the `io.micronaut.build.internal.quality-reporting` plugin to the root project:
+
+```groovy
+plugins {
+    id "io.micronaut.build.internal.docs"
+    id "io.micronaut.build.internal.dependency-updates"
+    id "io.micronaut.build.internal.quality-reporting"
+}
+```
+
 # Upgrading to Micronaut Build 5.1.x
 
 The 5.1 release of Micronaut Build plugin reworks how Javadocs are aggregated and adds support for the remote build cache.
