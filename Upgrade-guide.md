@@ -1,3 +1,53 @@
+# Upgrading to Micronaut Build 5.3.x
+
+This version introduces 2 potentially breaking changes:
+
+- a binary breaking change automated test: if a binary incompatible change is discovered, the build will fail, see below how to configure
+- BOM validation is now stricter and will fail by default instead of warning
+
+## Binary breaking changes discovery
+
+The `check` phase now triggers API breaking change verification. If the plugin discovers an API breaking change, it **must** be accepted explicitly via the `config/accepted-api-changes.json` file.
+
+In addition, the plugin provides an extension which can be used to configure the location to the accepted changes file, to completely disable validation for a module, or explicitly set the baseline version instead of checking via GitHub releases:
+
+```gradle
+micronautBuild {
+    binaryCompatibility {
+        enabled = true // this is the default
+        acceptedRegressionsFile = file("path/to/another/json.file")
+        baselineVersion = "1.0-explicit-version"
+    }
+}
+```
+
+## BOM validation
+
+BOM validation is stricter and will make sure that:
+
+- all dependencies which appear in a BOM are valid, in the sense that they exist in Maven Central for the specified version
+- all imported BOMs only declare dependencies on the same group as they belong to, unless it's a Micronaut BOM
+
+In some rare cases, it may be necessary to explicitly accept BOMs which break those rules. This can be done via the `suppressions` block of the `micronautBom` extension:
+
+```gradle
+micronautBom {
+   suppressions {
+        dependencies.addAll([
+                "io.micronaut.kubernetes:micronaut-micronaut-kubernetes-operator:3.3.0",
+                "io.micronaut.oraclecloud:micronaut-oraclecloud-sdk-processor:2.0.4",
+                "io.micronaut.data:micronaut-data-document-tck:3.3.0-RC1",
+                "io.micronaut.data:micronaut-data-tck:3.3.0-RC1",
+                "io.micronaut.serde:micronaut-serde-tck:1.0.0-RC2",
+                "io.micronaut.servlet:micronaut-test-kotlin-jetty:3.2.0"
+        ])
+        bomAuthorizedGroupIds.put("io.r2dbc:r2dbc-bom", ["com.google.cloud", "org.mariadb", "dev.miku"] as Set)
+    }
+}
+```
+
+The `dependencies` property lets you accept some dependencies which would have failed validation. The `bomAuthorizedGroupIds` is used to declare, for a particular non-Micronaut BOM, what group ids it can specify. For example, the `io.r2dbc:r2dbc-bom` would normally only be allowed to have dependencies on modules living in `io.r2dbc`. In practice, it's not the case and we have no choice but accepting that it gives recommendations about other groups.
+
 # Upgrading to Micronaut Build 5.2.x
 
 :warning: Please use version 5.2.1 or higher.
