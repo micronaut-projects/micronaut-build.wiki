@@ -309,3 +309,24 @@ Execute:
 
 Then open the `build/docs/index.html` page.
 Check that the dropdown is present, that the javadocs are present as well as configuration property reference.
+
+# Upgrading the Micronaut Gradle plugin
+
+Some projects make use of the Micronaut Gradle plugin, the one we provide for end-users, for testing.
+Starting from Micronaut Gradle Plugin 3.5, the plugins have been refactored in order not to depend from external plugins when not needed.
+For example, the plugin would previously download the Kotlin plugin even if the user wouldn't use it.
+In most cases, this should be transparent, but there are cases where the build may fail with `ClassNotFoundException`, for example:
+
+```
+* What went wrong:
+An exception occurred applying plugin request [id: 'io.micronaut.build.internal.docs']
+> Failed to apply plugin class 'io.micronaut.build.docs.JavadocAggregatorPlugin'.
+   > A problem occurred configuring project ':oraclecloud-bom'.
+      > Failed to notify project evaluation listener.
+         > org/jetbrains/kotlin/gradle/dsl/KotlinCompile
+```
+
+This problem is caused by a restriction (bug?) in Gradle plugin classloading, happening if we apply the Micronaut Gradle plugin in a convention plugin and that the Kotlin plugins are applied directly in the `build.gradle` file (because it would be loaded in a classloader which wouldn't have the Kotlin classes, applied in the build file).
+
+The solution is to refactor the build to introduce convention plugins which will apply the Kotlin plugin and the Micronaut Gradle plugin.
+One can take a look at [this PR](https://github.com/micronaut-projects/micronaut-oracle-cloud/pull/415/files) for an example of refactoring.
