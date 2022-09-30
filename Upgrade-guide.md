@@ -1,3 +1,54 @@
+# Upgrading to Micronaut Build 6.0.x
+
+This version of Micronaut Build is a **major breaking** version.
+It is only intended to be used starting with Micronaut 4, in particular because it bumps the default Java version to 17.
+
+## Potential breaking changes
+### Java 17
+
+The build now defaults to Java 17. 
+If you say nothing, the build will target Java 17 features and bytecode level.
+Builds will also use Java toolchains by default.
+It is possible to set a different language level for a project by changing the `micronautBuild` configuration in a project's `build.gradle` file:
+
+```gradle
+micronautBuild {
+   javaVersion = 11 // override the default version to 11
+}
+```
+
+Note that if a project was using the `sourceCompatibility` or `targetCompatibility` properties, a deprecation warning will be issued.
+Instead of:
+
+```gradle
+micronautBuild {
+    sourceCompatibility = "11"
+    targetCompatibility = "11"
+}
+```
+
+you should write:
+
+```gradle
+micronautBuild {
+   javaVersion = 11
+}
+```
+
+### Support for Groovy 4
+
+The build now supports building against Groovy 4.
+Before release 6.0, there was a resolution rule to force the Groovy version of the whole project to the version specified in the build (via a `resolutionStrategy` rule).
+This rule is now **removed**: in case of a conflict, each project needs to deal with the conflict appropriately.
+The reason to avoid using a rule is that consumers do not inherit from the rule, so it could lead to runtime issues.
+
+### Miscellaneous changes
+
+- build has been updated to remove deprecated Gradle API usages
+- the PDF generation task has been removed
+- builds should be compatible with the configuration cache (starting with Gradle 7.6)
+- the dependency updates plugin has been removed (we use our own version catalog update task)
+
 # Upgrading to Micronaut Build 5.3.x
 
 This version introduces 2 potentially breaking changes:
