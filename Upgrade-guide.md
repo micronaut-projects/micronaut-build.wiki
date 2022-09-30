@@ -1,7 +1,8 @@
 # Upgrading to Micronaut Build 6.0.x
 
 This version of Micronaut Build is a **major breaking** version.
-It is only intended to be used starting with Micronaut 4, in particular because it bumps the default Java version to 17.
+It is intended to be used starting with Micronaut 4, in particular because it bumps the default Java version to 17, but it is possible to use it on older modules, granted that you change the defaults, following the instructions below.
+
 
 ## Potential breaking changes
 ### Java 17
