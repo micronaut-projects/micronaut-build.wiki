@@ -1,8 +1,39 @@
-# Upgrading to Micronaut Build 6.0.x
+# Upgrading to Micronaut Build 6.x
 
 This version of Micronaut Build is a **major breaking** version.
 It is intended to be used starting with Micronaut 4, in particular because it bumps the default Java version to 17, but it is possible to use it on older modules, granted that you change the defaults, following the instructions below.
 
+## Release 6.3.x
+
+This release is compatible with Gradle 8. It also provides for an _optional_ breaking change known as "standardized project names". If you upgrade to this version, your project will emit warnings like these:
+
+```
+=========================================================
+Standardized project names are disabled.
+Consider enabling them with
+    micronautBuild.useStandardizedProjectNames=true
+in settings.gradle.
+
+Then you will need to replace project dependencies from
+   project(':foo')
+to
+   project(':micronaut-foo')
+in your build scripts
+=========================================================
+
+```
+
+Standardized project names is a first step towards simplifying composite build support with Gradle. One of the issues we have today is that project names differ from their GAV coordinates, which makes it non trivial to support composite builds. By enabling standardized project names, the project names will change to match the GAV coordinates, which means that their short name will start with `micronaut-`. This change is not applicable to test suite projects (projects starting with `test-suite-`.
+
+As soon as you enable this feature, you will need to rewrite project dependencies from `project(':foo')` to `project(':micronaut-foo')`.
+
+## Release 6.2.x
+
+This release is compatible with Gradle 7.
+
+## Release 6.1.x
+
+This release is not maintained anymore, please upgrade to 6.2.x.
 
 ## Potential breaking changes
 ### Java 17
