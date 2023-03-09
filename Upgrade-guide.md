@@ -3,6 +3,11 @@
 This version of Micronaut Build is a **major breaking** version.
 It is intended to be used starting with Micronaut 4, in particular because it bumps the default Java version to 17, but it is possible to use it on older modules, granted that you change the defaults, following the instructions below.
 
+Which version to choose?
+
+- For Micronaut 3.x, select the latest 5.x version
+- For Micronaut 4.x, select the latest 6.x version
+
 ## Release 6.3.x
 
 This release is compatible with Gradle 8. It also provides for an _optional_ breaking change known as "standardized project names". If you upgrade to this version, your project will emit warnings like these:
