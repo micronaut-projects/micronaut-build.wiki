@@ -8,7 +8,25 @@ Which version to choose?
 - For Micronaut 3.x, select the latest 5.x version
 - For Micronaut 4.x, select the latest 6.x version
 
+## Release 6.5.x
+
+The 6.5.x release line contains a number of (minor) breaking changes:
+
+- the plugin is now built with Java 17 and Gradle 8. It will no longer work on builds which require Java 11 to build.
+- there is no longer a default version for Logback. This used to create a conflict with newer Micronaut releases. You have 3 different options to set the logback version (which is used only in tests):
+
+1. (preferred) set `micronaut-logging` version in your `libs.versions.toml` file. This will automatically import the `mnLogging` catalog and add logback to your test implementation dependencies. For other scopes,you can use the `mnLogging.logback.classic` dependency notation.
+2. set `logbackVersion` in your `gradle.properties` file
+3. set `logback` in the `[versions]` section of your `libs.versions.toml` file
+
+
+## Release 6.4.x
+
+This release supercedes the 6.3.x line. It contains a lot of bugfixes and minor changes. It is **no longer maintained**.
+
 ## Release 6.3.x
+
+This release is superceded by the 6.5.x branch. It is **no longer maintained**.
 
 This release is compatible with Gradle 8. It also provides for an _optional_ breaking change known as "standardized project names". If you upgrade to this version, your project will emit warnings like these:
 
